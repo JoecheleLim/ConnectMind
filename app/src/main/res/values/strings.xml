@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">ConnectMind</string>
+    <string name="play_vs_ai">Play vs AI</string>
+    <string name="pass_and_play">Pass &amp; Play</string>
+    <string name="continue_game">Continue Game</string>
+    <string name="statistics">Statistics</string>
+    <string name="settings">Settings</string>
+    <string name="tutorial">Tutorial</string>
+    <string name="difficulty_beginner">Beginner</string>
+    <string name="difficulty_easy">Easy</string>
+    <string name="difficulty_medium">Medium</string>
+    <string name="difficulty_hard">Hard</string>
+    <string name="difficulty_expert">Expert</string>
+</resources>
