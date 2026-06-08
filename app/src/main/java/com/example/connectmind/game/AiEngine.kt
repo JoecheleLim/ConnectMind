@@ -19,8 +19,8 @@ object AiEngine {
             Difficulty.BEGINNER -> validCols.random()
             Difficulty.EASY     -> getEasyMove(board, validCols)
             Difficulty.MEDIUM   -> getMediumMove(board, validCols)
-            Difficulty.HARD     -> getHardMove(board, validCols, difficulty.aiDepth)
-            Difficulty.EXPERT   -> getExpertMove(board, validCols, difficulty.aiDepth)
+            Difficulty.HARD     -> getBestMinimaxMove(board, validCols, difficulty.aiDepth)
+            Difficulty.EXPERT   -> getBestMinimaxMove(board, validCols, difficulty.aiDepth)
         }
     }
 
@@ -45,34 +45,6 @@ object AiEngine {
         findForkBlock(board, validCols)?.let { return it }
         // 4. Deeper minimax search
         return getBestMinimaxMove(board, validCols, 4)
-    }
-
-    // ── Level 4: Hard – immediate win/block + AI fork creation + deeper minimax ─────────────
-    private fun getHardMove(board: Array<Array<CellOwner>>, validCols: List<Int>, depth: Int): Int {
-        // 1. Win immediately
-        findWinningMove(board, CellOwner.AI, validCols)?.let { return it }
-        // 2. Block immediate player win
-        findWinningMove(board, CellOwner.PLAYER, validCols)?.let { return it }
-        // 3. Block player fork
-        findForkBlock(board, validCols)?.let { return it }
-        // 4. Create an AI fork (offensive — set up two winning threats)
-        findAiFork(board, validCols)?.let { return it }
-        // 5. Minimax at depth 6
-        return getBestMinimaxMove(board, validCols, depth)
-    }
-
-    // ── Level 5: Expert – full strategy + deepest minimax ───────────────────────
-    private fun getExpertMove(board: Array<Array<CellOwner>>, validCols: List<Int>, depth: Int): Int {
-        // 1. Win immediately
-        findWinningMove(board, CellOwner.AI, validCols)?.let { return it }
-        // 2. Block immediate player win
-        findWinningMove(board, CellOwner.PLAYER, validCols)?.let { return it }
-        // 3. Block player fork
-        findForkBlock(board, validCols)?.let { return it }
-        // 4. Create an AI fork offensively
-        findAiFork(board, validCols)?.let { return it }
-        // 5. Minimax at deepest depth — near-perfect play
-        return getBestMinimaxMove(board, validCols, depth)
     }
 
     // ── Levels 4 & 5: Minimax with Alpha-Beta pruning ─────────────────────
@@ -210,24 +182,6 @@ object AiEngine {
         return if (playerWinningCols.size >= 2) playerWinningCols.first() else null
     }
 
-    /**
-     * AI fork creation: find a move that creates 2+ winning threats for the AI simultaneously.
-     * Returns the best such column, or null if none exists.
-     */
-    private fun findAiFork(
-        board: Array<Array<CellOwner>>, validCols: List<Int>
-    ): Int? {
-        for (col in COLUMN_PREFERENCE) {
-            if (col !in validCols) continue
-            val (boardAfterMove, _) = GameEngine.applyMove(board, col, CellOwner.AI) ?: continue
-            val newValid = (0 until COLS).filter { GameEngine.getAvailableRow(boardAfterMove, it) != -1 }
-            val aiWinCount = newValid.count { c2 ->
-                val (b2, r2) = GameEngine.applyMove(boardAfterMove, c2, CellOwner.AI) ?: return@count false
-                GameEngine.checkWin(b2, r2, c2) != null
-            }
-            if (aiWinCount >= 2) return col
-        }
-        return null
-    }
+
 
 }
